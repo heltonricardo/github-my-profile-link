@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.3] - 2026-12-16
+
+### Removed
+
+- Chrome support. The extension is now Firefox-only and has been removed from the Chrome Web Store.
+
+### Fixed
+
+- Link not appearing on pages where the header logo uses `href="/"` instead of the absolute GitHub URL.
+- Link not being restored or repositioned after GitHub re-renders the header.
+- Possible infinite loop when both the avatar and fallback images fail to load.
+
+### Changed
+
+- Logo detection now tries multiple selectors, scoped to the header first.
+- DOM observer is throttled with `requestAnimationFrame` and complemented by Turbo/PJAX navigation events.
+- Content script now runs at `document_start`.
+- Minimum Firefox version raised to 109, the first release with Manifest V3 support.
+
 ## [3.0.2] - 2026-09-10
 
 ### Changed

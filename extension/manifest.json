@@ -1,37 +1,38 @@
 {
-  "name": "GH: My Profile Link",
-  "version": "3.0.2",
-  "author": "Helton Ricardo",
-  "description": "A browser extension that adds a convenient link to your GitHub profile in the existing navigation bar.",
+    "name": "GH: My Profile Link",
+    "version": "3.0.3",
+    "author": "Helton Ricardo",
+    "description": "A browser extension that adds a convenient link to your GitHub profile in the existing navigation bar.",
 
-  "manifest_version": 3,
+    "manifest_version": 3,
 
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "helton.contato@proton.me",
-      "strict_min_version": "58.0"
-    }
-  },
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "helton.contato@proton.me",
+            "strict_min_version": "109.0"
+        }
+    },
 
-  "icons": {
-    "16": "assets/icons/icon16.png",
-    "32": "assets/icons/icon32.png",
-    "48": "assets/icons/icon48.png",
-    "128": "assets/icons/icon128.png",
-    "256": "assets/icons/icon256.png"
-  },
+    "icons": {
+        "16": "assets/icons/icon16.png",
+        "32": "assets/icons/icon32.png",
+        "48": "assets/icons/icon48.png",
+        "128": "assets/icons/icon128.png",
+        "256": "assets/icons/icon256.png"
+    },
 
-  "content_scripts": [
-    {
-      "matches": ["https://github.com/*"],
-      "js": ["script.js"]
-    }
-  ],
+    "content_scripts": [
+        {
+            "matches": ["https://github.com/*"],
+            "js": ["script.js"],
+            "run_at": "document_start"
+        }
+    ],
 
-  "web_accessible_resources": [
-    {
-      "resources": ["assets/img/my-profile.svg"],
-      "matches": ["https://github.com/*"]
-    }
-  ]
+    "web_accessible_resources": [
+        {
+            "resources": ["assets/img/my-profile.svg"],
+            "matches": ["https://github.com/*"]
+        }
+    ]
 }

@@ -14,10 +14,7 @@
 
 <p align="center">
   <a href="#">
-    <img src="https://img.shields.io/badge/Version-3.0.2-5d8d37?style=flat-square" alt="Version" />
-  </a>
-  <a href="https://chrome.google.com/webstore/detail/github-my-profile-link/pgmjhnjdlhfmgkckbhkemdhipjkdedop">
-    <img src="https://img.shields.io/badge/Chrome_Web_Store-4285F4?style=flat-square" alt="Chrome Web Store" />
+    <img src="https://img.shields.io/badge/Version-3.0.3-5d8d37?style=flat-square" alt="Version" />
   </a>
   <a href="https://addons.mozilla.org/firefox/addon/github-my-profile-link/">
     <img src="https://img.shields.io/badge/Firefox_Add--ons-FF7139?style=flat-square" alt="Firefox Add-ons" />

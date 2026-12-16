@@ -1,47 +1,83 @@
-const CONTENT_SELECTOR = "content";
-const META_SELECTOR = "meta[name='user-login']";
-const MY_PROFILE_LINK_ID = "github-my-profile-link";
-const LOGO_SELECTOR = "a[href='https://github.com/']";
-const MY_PROFILE_IMAGE_DIR = "assets/img/my-profile.svg";
+const MY_PROFILE_LINK_ID = 'github-my-profile-link';
+const FALLBACK_IMAGE = 'assets/img/my-profile.svg';
+const LOGO_SELECTORS = [
+    "header.GlobalNav a[href='/']",
+    "header[role='banner'] a[href='/']",
+    "header a[href='/']",
+    "header a[href='https://github.com/']",
+    "header a[href='https://github.com']",
+    "a[href='https://github.com/']",
+];
 
-function createSvgImage(path) {
-    const svgImage = document.createElement("img");
-    svgImage.size = "32";
-    svgImage.width = "32";
-    svgImage.height = "32";
-    svgImage.alt = "My Profile";
-    svgImage.src = `${path}.png?size=64`;
-    svgImage.classList.add("avatar", "circle");
-    svgImage.onerror = () => (svgImage.src = browser.runtime.getURL(MY_PROFILE_IMAGE_DIR));
-    return svgImage;
+function findLogo() {
+    for (const selector of LOGO_SELECTORS) {
+        const element = document.querySelector(selector);
+        if (element) return element;
+    }
+    return null;
 }
 
-function createProfileAnchor(path, githubLogoAnchor) {
-    const profileAnchor = document.createElement("a");
-    profileAnchor.href = path;
-    profileAnchor.id = MY_PROFILE_LINK_ID;
-    profileAnchor.ariaLabel = "Your Profile";
-    profileAnchor.className = githubLogoAnchor.classList;
-    return profileAnchor;
+function createImage(path) {
+    const image = document.createElement('img');
+    image.width = 32;
+    image.height = 32;
+    image.alt = 'My Profile';
+    image.classList.add('avatar', 'circle');
+    image.addEventListener(
+        'error',
+        () => {
+            image.src = browser.runtime.getURL(FALLBACK_IMAGE);
+        },
+        { once: true },
+    );
+    image.src = `${path}.png?size=64`;
+    return image;
+}
+
+function createAnchor(path, logo) {
+    const anchor = document.createElement('a');
+    anchor.id = MY_PROFILE_LINK_ID;
+    anchor.href = path;
+    anchor.setAttribute('aria-label', 'Your Profile');
+    anchor.className = logo.className;
+    return anchor;
 }
 
 function addMyProfileLink() {
-    if (document.getElementById(MY_PROFILE_LINK_ID)) return;
-
-    const userLogin = document.querySelector(META_SELECTOR)?.getAttribute(CONTENT_SELECTOR);
+    const userLogin = document.querySelector("meta[name='user-login']")?.content;
     if (!userLogin) return;
 
-    const githubLogoAnchor = document.querySelector(LOGO_SELECTOR);
-    if (!githubLogoAnchor) return;
+    const logo = findLogo();
+    if (!logo?.parentNode) return;
 
-    const container = githubLogoAnchor.parentNode;
-    if (!container) return;
+    const path = `/${userLogin}`;
+    const existing = document.getElementById(MY_PROFILE_LINK_ID);
+    if (
+        existing &&
+        existing.getAttribute('href') === path &&
+        existing.nextElementSibling === logo
+    ) {
+        return;
+    }
+    existing?.remove();
 
-    const path = "/" + userLogin;
-    const svgImage = createSvgImage(path);
-    const myProfileAnchor = createProfileAnchor(path, githubLogoAnchor);
-    myProfileAnchor.appendChild(svgImage);
-    container.insertBefore(myProfileAnchor, githubLogoAnchor);
+    const anchor = createAnchor(path, logo);
+    anchor.appendChild(createImage(path));
+    logo.parentNode.insertBefore(anchor, logo);
 }
 
-new MutationObserver(addMyProfileLink).observe(document, { childList: true, subtree: true });
+let scheduled = false;
+function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+        scheduled = false;
+        addMyProfileLink();
+    });
+}
+
+new MutationObserver(schedule).observe(document, { childList: true, subtree: true });
+document.addEventListener('turbo:render', schedule);
+document.addEventListener('turbo:load', schedule);
+document.addEventListener('pjax:end', schedule);
+schedule();
