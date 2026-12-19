@@ -17,12 +17,25 @@ function findLogo() {
     return null;
 }
 
-function createImage(path) {
+function getAvatarUrl(userLogin) {
+    const native = document.querySelector(`button[data-login='${userLogin}'] img`)?.src;
+    if (native) return native;
+    const id = document.querySelector("meta[name='octolytics-actor-id']")?.content;
+    if (id) return `https://avatars.githubusercontent.com/u/${id}?v=4&size=64`;
+    return `/${userLogin}.png?size=64`;
+}
+
+function createImage(src) {
     const image = document.createElement('img');
     image.width = 32;
     image.height = 32;
-    image.alt = 'My Profile';
+    image.alt = '';
+    image.style.visibility = 'hidden';
     image.classList.add('avatar', 'circle');
+    image.addEventListener('load', () => {
+        image.alt = 'My Profile';
+        image.style.visibility = 'visible';
+    });
     image.addEventListener(
         'error',
         () => {
@@ -30,7 +43,8 @@ function createImage(path) {
         },
         { once: true },
     );
-    image.src = `${path}.png?size=64`;
+    image.decoding = 'sync';
+    image.src = src;
     return image;
 }
 
@@ -62,7 +76,7 @@ function addMyProfileLink() {
     existing?.remove();
 
     const anchor = createAnchor(path, logo);
-    anchor.appendChild(createImage(path));
+    anchor.appendChild(createImage(getAvatarUrl(userLogin)));
     logo.parentNode.insertBefore(anchor, logo);
 }
 
